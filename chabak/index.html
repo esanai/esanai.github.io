@@ -264,8 +264,9 @@ function startMap(){
   geocodeAll();
 }
 function needKey(msg){
-  $("mapbox").innerHTML=`<div class="keybox"><b>카카오맵 키가 필요해요</b><p>${msg}</p><label for="kk">카카오 JavaScript 키</label><input id="kk" autocomplete="off" placeholder="예: 1a2b3c..."><button class="btn k" id="kgo" type="button">지도 불러오기</button><p class="mnote">이 브라우저에만 저장됩니다. 사이트 주인은 config.js에 키를 넣으면 모든 방문자에게 지도가 보여요.</p></div>`;
+  $("mapbox").innerHTML=`<div class="keybox"><b>카카오맵 키가 필요해요</b><p>${msg}</p><label for="kk">카카오 JavaScript 키</label><input id="kk" autocomplete="off" placeholder="예: 1a2b3c..."><button class="btn k" id="kgo" type="button">지도 불러오기</button><button class="reset" id="kclr" type="button">이 브라우저에 저장된 키 지우기</button><p class="mnote">이 브라우저에만 저장됩니다. 사이트 주인은 config.js에 키를 넣으면 모든 방문자에게 지도가 보여요.</p></div>`;
   $("kgo").addEventListener("click",()=>{const v=$("kk").value.trim();if(!v)return;try{localStorage.setItem("chabak-kakao-key",v)}catch(e){}location.reload();});
+  $("kclr").addEventListener("click",()=>{try{localStorage.removeItem("chabak-kakao-key")}catch(e){}location.reload();});
   $("mnote").textContent="지도 없이도 아래 목록과 카카오맵 링크는 그대로 쓸 수 있어요.";
 }
 function boot(){
@@ -273,8 +274,8 @@ function boot(){
   if(!key){try{key=localStorage.getItem("chabak-kakao-key")||""}catch(e){}}
   if(!key){needKey("카카오 개발자 사이트에서 JavaScript 키를 받아 넣어 주세요.");return;}
   loadJs("https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services,clusterer&appkey="+encodeURIComponent(key))
-    .then(()=>kakao.maps.load(startMap))
-    .catch(()=>needKey("SDK를 불러오지 못했어요. 키가 맞는지, 카카오 앱의 JavaScript SDK 도메인에 이 사이트 주소가 등록됐는지 확인하세요."));
+    .then(()=>{if(!window.kakao||!kakao.maps)throw 0;kakao.maps.load(()=>{try{startMap()}catch(e){console.error(e);needKey("지도를 그리는 중 오류가 났어요: "+esc(e&&e.message||e));}});})
+    .catch(()=>needKey(`카카오가 지도 SDK 요청을 거절했어요. 카카오 개발자 콘솔에서 다음을 확인하세요.<br>① 앱 설정 &gt; 플랫폼 &gt; Web 사이트 도메인에 <b>${esc(location.origin)}</b> 등록<br>② 제품 설정 &gt; <b>카카오맵</b> 사용 설정 ON (2024년 12월 이후 만든 앱은 필수)<br>③ 넣은 키가 <b>JavaScript 키</b>인지(REST API 키 아님)<br>설정 후 반영까지 몇 분 걸릴 수 있어요. (키 출처: ${window.KAKAO_JS_KEY?"config.js":"이 브라우저에 저장한 키"})`));
 }
 $("exp").addEventListener("click",()=>{
   const b=new Blob([JSON.stringify(gcache)],{type:"application/json"});
