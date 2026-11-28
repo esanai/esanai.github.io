@@ -275,7 +275,7 @@ function boot(){
   if(!key){needKey("카카오 개발자 사이트에서 JavaScript 키를 받아 넣어 주세요.");return;}
   loadJs("https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services,clusterer&appkey="+encodeURIComponent(key))
     .then(()=>{if(!window.kakao||!kakao.maps)throw 0;kakao.maps.load(()=>{try{startMap()}catch(e){console.error(e);needKey("지도를 그리는 중 오류가 났어요: "+esc(e&&e.message||e));}});})
-    .catch(()=>needKey(`카카오가 지도 SDK 요청을 거절했어요. 카카오 개발자 콘솔에서 다음을 확인하세요.<br>① 앱 설정 &gt; 플랫폼 &gt; Web 사이트 도메인에 <b>${esc(location.origin)}</b> 등록<br>② 제품 설정 &gt; <b>카카오맵</b> 사용 설정 ON (2024년 12월 이후 만든 앱은 필수)<br>③ 넣은 키가 <b>JavaScript 키</b>인지(REST API 키 아님)<br>설정 후 반영까지 몇 분 걸릴 수 있어요. (키 출처: ${window.KAKAO_JS_KEY?"config.js":"이 브라우저에 저장한 키"})`));
+    .catch(()=>needKey(`카카오가 지도 SDK 요청을 거절했어요. 카카오 개발자 콘솔에서 다음을 확인하세요.<br>① [앱] &gt; [플랫폼 키] &gt; [JavaScript 키] &gt; <b>JavaScript SDK 도메인</b>에 (제품 링크 관리·Web 사이트 도메인 아님) <b>${esc(location.origin)}</b> 등록<br>② [제품 설정] &gt; <b>[카카오맵]</b> &gt; 사용 설정 상태 ON<br>③ 넣은 키가 <b>JavaScript 키</b>인지(REST API 키 아님)<br>설정 후 반영까지 몇 분 걸릴 수 있어요. (키 출처: ${window.KAKAO_JS_KEY?"config.js":"이 브라우저에 저장한 키"})`));
 }
 $("exp").addEventListener("click",()=>{
   const b=new Blob([JSON.stringify(gcache)],{type:"application/json"});
